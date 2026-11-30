@@ -256,7 +256,9 @@ describe('Dashboard · hoy en vivo', () => {
       expect(within(seccion).getByText(texto, { selector: 'dt' }).closest('div')).toHaveTextContent(numero)
     }
     // Las sedes, una fila cada una, con su avance.
-    const sedes = within(within(seccion).getByRole('region', { name: 'Por sede' })).getAllByRole('listitem')
+    // (junto a «Requiere atención», no dentro de «Hoy en vivo»)
+    expect(within(seccion).queryByRole('region', { name: 'Por sede' })).not.toBeInTheDocument()
+    const sedes = within(await screen.findByRole('region', { name: 'Por sede' })).getAllByRole('listitem')
     expect(sedes).toHaveLength(2)
     expect(sedes[0]).toHaveTextContent('Matriz38/482 sin ingreso')
     expect(sedes[1]).toHaveTextContent('Campus Norte20/261 sin ingreso')
@@ -321,7 +323,7 @@ describe('Dashboard · hoy en vivo', () => {
     const atencion = screen.getByRole('region', { name: 'Requiere atención' })
     const sin = screen.getByRole('region', { name: 'Personas sin ingreso' })
     expect(within(vivo).queryByRole('region', { name: 'Personas sin ingreso' })).not.toBeInTheDocument()
-    expect(vivo.parentElement).toBe(atencion.parentElement)
+    expect(vivo.parentElement).toBe(atencion.parentElement?.parentElement)   // «Requiere atención» y «Por sede» comparten columna
     expect(vivo.parentElement).not.toContainElement(sin)
     expect(atencion.compareDocumentPosition(sin) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })

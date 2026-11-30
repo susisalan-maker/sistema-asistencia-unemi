@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
 import { leerAtencion } from './estadoHoy'
-import { RequiereAtencion, itemsDeAtencion } from './RequiereAtencion'
+import { RequiereAtencion, itemsDeAtencion, textoAtraso } from './RequiereAtencion'
 
 const vacia = leerAtencion({})
 const con = (c: Record<string, unknown>) => leerAtencion({ plazo_revision_h: 48, ...c })
@@ -52,6 +52,28 @@ describe('itemsDeAtencion', () => {
       '/admin/anomalias?estado=todas&tipo=verificacion_fallida&q=Ana%20P%C3%A9rez',
       '/admin/usuarios',
     ])
+  })
+})
+
+describe('casos que ya vencieron', () => {
+  const vencidos_casos = [{ caso: 'A-3', nombre: 'Ana Pérez', horas: 5 }, { caso: 'A-8', nombre: 'Luis Mora', horas: 75 }]
+
+  it('textoAtraso usa horas y, desde 48 h, días', () => {
+    expect(textoAtraso(5)).toBe('5 h de atraso')
+    expect(textoAtraso(75)).toBe('3 d de atraso')
+  })
+
+  it('muestra cada caso con su persona y su atraso, y cuántos más hay', () => {
+    render(
+      <MemoryRouter>
+        <RequiereAtencion atencion={con({ revision: { total: 14, vencidos: 14, vencidos_casos } })} error={false} onReintentar={vi.fn()} />
+      </MemoryRouter>,
+    )
+    expect(screen.getByText('A-3')).toBeInTheDocument()
+    expect(screen.getByText('Ana Pérez')).toBeInTheDocument()
+    expect(screen.getByText('5 h de atraso')).toBeInTheDocument()
+    expect(screen.getByText('3 d de atraso')).toBeInTheDocument()
+    expect(screen.getByText('y 12 más…')).toBeInTheDocument()
   })
 })
 

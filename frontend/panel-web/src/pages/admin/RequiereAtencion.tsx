@@ -2,13 +2,18 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Esqueleto } from '../../components/Esqueleto'
 import { Aviso, Chip } from '../../components/ui'
-import type { Atencion } from './estadoHoy'
+import type { Atencion, CasoVencido } from './estadoHoy'
 import { panel } from './PiezasReporte'
 
 type Tono = 'error' | 'aviso' | 'neutro'
 
-/** `n` es el número que se ve en el recuadro de color; `titulo` dice qué es, sin repetirlo. */
-export interface ItemAtencion { clave: string; tono: Tono; n: number; titulo: string; detalle: string; a: string }
+/** `n` es el número que se ve en el recuadro de color; `titulo` dice qué es, sin repetirlo. `casos` son los casos concretos, si se conocen. */
+export interface ItemAtencion { clave: string; tono: Tono; n: number; titulo: string; detalle: string; a: string; casos?: CasoVencido[] }
+
+/** «5 h de atraso»; desde las 48 h, en días («3 d de atraso»). */
+export function textoAtraso(horas: number): string {
+  return horas >= 48 ? `${Math.floor(horas / 24)} d de atraso` : `${horas} h de atraso`
+}
 
 const REVISAR = '/admin/anomalias?estado=por_resolver'
 
@@ -21,6 +26,7 @@ export function itemsDeAtencion(a: Atencion): ItemAtencion[] {
       clave: 'vencidos', tono: 'error', n: vencidos,
       titulo: vencidos === 1 ? `Caso en revisión que ya pasó el plazo de ${a.plazo_revision_h} h` : `Casos en revisión que ya pasaron el plazo de ${a.plazo_revision_h} h`,
       detalle: 'Es el tiempo que se le prometió a la persona para responder.', a: REVISAR,
+      casos: a.revision.vencidos_casos,
     })
   }
   if (por_vencer > 0) {
@@ -107,6 +113,18 @@ export function RequiereAtencion({ atencion, error, onReintentar }: Props) {
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-extrabold leading-snug text-marino">{i.titulo}</span>
                   <span className="mt-px block text-[13px] font-semibold leading-snug text-texto-suave">{i.detalle}</span>
+                  {i.casos && i.casos.length > 0 && (
+                    <span className="mt-2 block space-y-1">
+                      {i.casos.map((c) => (
+                        <span key={c.caso} className="flex items-baseline gap-2 text-[13px] leading-snug">
+                          <span className="flex-none font-extrabold text-error">{c.caso}</span>
+                          <span className="min-w-0 flex-1 truncate font-semibold text-texto" title={c.nombre}>{c.nombre}</span>
+                          <span className="flex-none text-xs font-bold text-texto-suave">{textoAtraso(c.horas)}</span>
+                        </span>
+                      ))}
+                      {i.n > i.casos.length && <span className="block text-xs font-bold text-texto-suave">y {i.n - i.casos.length} más…</span>}
+                    </span>
+                  )}
                 </span>
                 <span aria-hidden="true" className="flex-none text-lg font-bold text-marino-suave">›</span>
               </Link>

@@ -50,9 +50,12 @@ export interface EstadoHoy {
   faltan: PersonaSinIngreso[]
 }
 
+/** Un caso en revisión que ya pasó el plazo: su número («A-12»), de quién es y cuántas horas lleva de atraso. */
+export interface CasoVencido { caso: string; nombre: string; horas: number }
+
 export interface Atencion {
   plazo_revision_h: number
-  revision: { total: number; vencidos: number; por_vencer: number; /** Números de caso («A-12») que vencen en menos de 6 h (hasta 5). */ por_vencer_casos: string[] }
+  revision: { total: number; vencidos: number; por_vencer: number; /** Números de caso («A-12») que vencen en menos de 6 h (hasta 5). */ por_vencer_casos: string[]; /** Los casos más atrasados sobre el plazo (hasta 4), el más atrasado primero. */ vencidos_casos: CasoVencido[] }
   sin_justificar: number
   sospechosas: number
   rostro: { usuario_id: string; nombre: string; intentos: number }[]
@@ -97,6 +100,10 @@ export function leerAtencion(crudo: unknown): Atencion {
     revision: {
       total: num(rev.total), vencidos: num(rev.vencidos), por_vencer: num(rev.por_vencer),
       por_vencer_casos: Array.isArray(rev.por_vencer_casos) ? rev.por_vencer_casos.filter((c): c is string => typeof c === 'string') : [],
+      vencidos_casos: lista(rev.vencidos_casos).flatMap((x) => {
+        const caso = texto(x.caso)
+        return caso ? [{ caso, nombre: texto(x.nombre) ?? 'Persona sin nombre', horas: Math.max(0, num(x.horas)) }] : []
+      }),
     },
     sin_justificar: num(r.sin_justificar),
     sospechosas: num(r.sospechosas),

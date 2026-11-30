@@ -36,14 +36,14 @@ describe('leerEstadoHoy', () => {
 describe('leerAtencion', () => {
   it('lee los casos por atender, y sin datos deja todo en cero con el plazo por defecto', () => {
     const a = leerAtencion({
-      plazo_revision_h: 72, revision: { total: 4, vencidos: 1, por_vencer: 2, por_vencer_casos: ['A-7', 'A-9', 5] }, sin_justificar: 3, sospechosas: 1,
+      plazo_revision_h: 72, revision: { total: 4, vencidos: 1, por_vencer: 2, por_vencer_casos: ['A-7', 'A-9', 5], vencidos_casos: [{ caso: 'A-3', nombre: 'Ana Pérez', horas: 5 }, { nombre: 'sin caso' }, { caso: 'A-4', horas: -2 }] }, sin_justificar: 3, sospechosas: 1,
       rostro: [{ usuario_id: 'u', nombre: 'Marcela Ortiz', intentos: 4 }], sin_celular: 2,
     })
     expect(a).toEqual({
-      plazo_revision_h: 72, revision: { total: 4, vencidos: 1, por_vencer: 2, por_vencer_casos: ['A-7', 'A-9'] }, sin_justificar: 3, sospechosas: 1,
+      plazo_revision_h: 72, revision: { total: 4, vencidos: 1, por_vencer: 2, por_vencer_casos: ['A-7', 'A-9'], vencidos_casos: [{ caso: 'A-3', nombre: 'Ana Pérez', horas: 5 }, { caso: 'A-4', nombre: 'Persona sin nombre', horas: 0 }] }, sin_justificar: 3, sospechosas: 1,
       rostro: [{ usuario_id: 'u', nombre: 'Marcela Ortiz', intentos: 4 }], sin_celular: 2,
     })
-    expect(leerAtencion(undefined)).toEqual({ plazo_revision_h: 48, revision: { total: 0, vencidos: 0, por_vencer: 0, por_vencer_casos: [] }, sin_justificar: 0, sospechosas: 0, rostro: [], sin_celular: 0 })
+    expect(leerAtencion(undefined)).toEqual({ plazo_revision_h: 48, revision: { total: 0, vencidos: 0, por_vencer: 0, por_vencer_casos: [], vencidos_casos: [] }, sin_justificar: 0, sospechosas: 0, rostro: [], sin_celular: 0 })
   })
 })
 

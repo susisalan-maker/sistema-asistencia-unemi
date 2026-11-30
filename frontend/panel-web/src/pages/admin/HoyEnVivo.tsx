@@ -64,7 +64,7 @@ function Ultima({ u }: { u: UltimaMarcacion }) {
 }
 
 /**
- * «Hoy en vivo»: cuántas personas hay en cada estado ahora mismo, cómo van los ingresos frente a lo esperado y cómo va cada sede.
+ * «Hoy en vivo»: cuántas personas hay en cada estado ahora mismo, cómo van los ingresos frente a lo esperado. Cómo va cada sede, en «Por sede».
  * No depende del periodo ni de la sede que se elijan más abajo: es siempre hoy y todas las sedes. Se calcula solo con
  * marcaciones, jornadas y feriados: no muestra ubicación ni quién tiene la app abierta. Quiénes faltan, en «Sin ingreso».
  */
@@ -125,30 +125,6 @@ export function HoyEnVivo({ estado, error, ingresos, onReintentar }: Props) {
 
             {ingresos?.ultima && <Ultima u={ingresos.ultima} />}
             {ingresos && <IngresosDelDia datos={ingresos} />}
-
-            {estado.por_sede.length > 0 && (
-              <section aria-label="Por sede" className="mt-4 flex flex-1 flex-col">
-                <h3 className="flex items-center gap-2.5 text-[13px] font-extrabold text-marino after:h-px after:flex-1 after:bg-borde-suave">Por sede</h3>
-                {/* La tarjeta se estira para igualar a «Requiere atención»: las sedes se reparten ese espacio en vez de dejarlo vacío. */}
-                <ul className="flex flex-1 flex-col justify-around">
-                  {estado.por_sede.map((s) => {
-                    const pct = s.esperadas > 0 ? Math.round((s.presentes / s.esperadas) * 100) : 0
-                    return (
-                      <li key={s.sede_id} className="grid grid-cols-[minmax(0,1fr)_3rem_auto] items-center gap-x-3.5 gap-y-1 py-2 text-[13px] font-bold sm:grid-cols-[7.5rem_minmax(0,1fr)_3rem_7rem]">
-                        <span className="truncate font-extrabold text-marino" title={s.sede}>{s.sede}</span>
-                        <span role="img" aria-label={`${s.presentes} de ${s.esperadas} en jornada`} className="order-last col-span-3 h-2 overflow-hidden rounded-full bg-lienzo sm:order-none sm:col-span-1">
-                          <span className="block h-full rounded-full bg-ok" style={{ width: `${pct}%` }} />
-                        </span>
-                        <span className="text-right font-extrabold text-marino">{s.presentes}/{s.esperadas}</span>
-                        <span className={`text-xs ${s.sin_ingreso > 0 ? 'font-extrabold text-error' : 'font-semibold text-texto-suave'}`}>
-                          {s.sin_ingreso > 0 ? `${s.sin_ingreso} sin ingreso` : 'Sin pendientes'}
-                        </span>
-                      </li>
-                    )
-                  })}
-                </ul>
-              </section>
-            )}
           </>
         )}
       </div>

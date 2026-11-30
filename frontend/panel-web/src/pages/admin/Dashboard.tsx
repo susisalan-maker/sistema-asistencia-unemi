@@ -7,6 +7,7 @@ import { CierreCasos } from './CierreCasos'
 import { FranjaIndicadores } from './FranjaIndicadores'
 import { Conexion, HoyEnVivo } from './HoyEnVivo'
 import { PatronesRevisar } from './PatronesRevisar'
+import { PorSede } from './PorSede'
 import { RequiereAtencion } from './RequiereAtencion'
 import { SinIngreso } from './SinIngreso'
 import { TiposFrecuentes } from './TiposFrecuentes'
@@ -63,7 +64,10 @@ export default function Dashboard() {
             </div>
             <div className="grid grid-cols-1 items-stretch gap-4 @5xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
               <HoyEnVivo estado={hoy.estado} error={hoy.errorEstado} ingresos={hoy.ingresos} onReintentar={() => void hoy.recargar()} />
-              <RequiereAtencion atencion={hoy.atencion} error={hoy.errorAtencion} onReintentar={() => void hoy.recargar()} />
+              <div className="flex min-w-0 flex-col gap-4 [&>section:first-child]:flex-1">
+                <RequiereAtencion atencion={hoy.atencion} error={hoy.errorAtencion} onReintentar={() => void hoy.recargar()} />
+                <PorSede estado={hoy.estado} />
+              </div>
             </div>
             <div className="mt-4">
               <SinIngreso estado={hoy.estado} />
