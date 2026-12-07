@@ -2,9 +2,10 @@ import { Esqueleto } from '../../components/Esqueleto'
 import { Aviso, Chip } from '../../components/ui'
 import { useAhora } from '../../lib/useAhora'
 import { TIPOS_MARCACION } from './anomaliasTipos'
-import { ESTADOS_HOY, horaEcuador, textoHace, type EstadoHoy } from './estadoHoy'
+import { ESTADOS_HOY, horaEcuador, textoHace, type EstadoHoy, type EstadoPersona } from './estadoHoy'
 import { IngresosDelDia } from './IngresosDelDia'
 import type { IngresosHoy, UltimaMarcacion } from './ingresosHoy'
+import { agruparPorEstado, type PersonaHoy } from './personasHoy'
 import { panel } from './PiezasReporte'
 
 interface Props {
@@ -12,6 +13,8 @@ interface Props {
   error: boolean
   /** La gráfica de ingresos y la última marcación; null mientras no llegan (o si no se pudieron pedir). */
   ingresos: IngresosHoy | null
+  /** Quién está en cada estado, para mostrar los nombres al pasar el puntero por cada contador; vacío si no llegaron. */
+  personas?: PersonaHoy[]
   onReintentar: () => void
 }
 
@@ -49,6 +52,30 @@ const VERIFICACION: Record<string, { texto: string; tono: 'ok' | 'aviso' | 'erro
   verificada: { texto: 'Verificada', tono: 'ok' }, pendiente: { texto: 'Pendiente', tono: 'aviso' }, fallida: { texto: 'Fallida', tono: 'error' },
 }
 
+const MAX_NOMBRES = 8
+
+/** Los nombres de quienes están en un estado, en una nota que aparece al pasar el puntero o al enfocar el contador. */
+function ListaPersonas({ estado, personas }: { estado: EstadoPersona; personas: PersonaHoy[] }) {
+  if (personas.length === 0) return null
+  const visibles = personas.slice(0, MAX_NOMBRES)
+  const resto = personas.length - visibles.length
+  return (
+    <div role="note" className="pointer-events-none absolute left-0 top-full z-20 mt-1.5 w-64 max-w-[80vw] rounded-[10px] bg-marino-oscuro px-3 py-2.5 text-left text-xs font-semibold leading-relaxed text-white opacity-0 shadow-[0_10px_28px_rgba(0,0,0,.22)] transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+      <ul className="space-y-1">
+        {visibles.map((p, i) => (
+          <li key={`${p.nombre}-${i}`} className="flex items-baseline justify-between gap-2">
+            <span className="min-w-0 truncate font-bold">{p.nombre}</span>
+            <span className="flex-none text-[11px] font-semibold text-white/70">
+              {estado === 'por_llegar' || estado === 'sin_ingreso' ? `jornada ${p.jornada_inicio}` : p.ultima_hora ? `marcó ${horaEcuador(p.ultima_hora)}` : ''}
+            </span>
+          </li>
+        ))}
+      </ul>
+      {resto > 0 && <p className="mt-1.5 text-[11px] font-semibold text-white/70">y {resto} más</p>}
+    </div>
+  )
+}
+
 /** La última marcación de hoy, en una sola línea. */
 function Ultima({ u }: { u: UltimaMarcacion }) {
   const v = VERIFICACION[u.verificacion]
@@ -68,7 +95,7 @@ function Ultima({ u }: { u: UltimaMarcacion }) {
  * No depende del periodo ni de la sede que se elijan más abajo: es siempre hoy y todas las sedes. Se calcula solo con
  * marcaciones, jornadas y feriados: no muestra ubicación ni quién tiene la app abierta. Quiénes faltan, en «Sin ingreso».
  */
-export function HoyEnVivo({ estado, error, ingresos, onReintentar }: Props) {
+export function HoyEnVivo({ estado, error, ingresos, personas = [], onReintentar }: Props) {
   if (!estado && error) {
     return (
       <Aviso tipo="error">
@@ -80,6 +107,7 @@ export function HoyEnVivo({ estado, error, ingresos, onReintentar }: Props) {
   if (!estado) return <Esqueletos />
 
   const e = estado.por_estado
+  const gente = agruparPorEstado(personas)
 
   return (
     <section aria-label="Hoy en vivo" className={panel}>
@@ -114,11 +142,16 @@ export function HoyEnVivo({ estado, error, ingresos, onReintentar }: Props) {
 
             <dl className="mt-3.5 grid grid-cols-2 gap-2 sm:grid-cols-5">
               {ESTADOS_HOY.map((s) => (
-                <div key={s.valor} className="rounded-xl border border-borde-suave bg-cabecera px-3 py-2.5">
+                <div
+                  key={s.valor}
+                  tabIndex={gente[s.valor].length > 0 ? 0 : undefined}
+                  className="group relative rounded-xl border border-borde-suave bg-cabecera px-3 py-2.5 outline-offset-2 hover:border-marino-suave focus-visible:border-marino-suave"
+                >
                   <dd className="text-[26px] font-extrabold leading-[1.1] tracking-tight text-marino">{e[s.valor]}</dd>
                   <dt className="mt-1 flex items-center gap-1.5 text-xs font-bold leading-tight text-texto-suave">
                     <span aria-hidden="true" className={`size-2 flex-none rounded-full ${s.color}`} />{s.texto}
                   </dt>
+                  <ListaPersonas estado={s.valor} personas={gente[s.valor]} />
                 </div>
               ))}
             </dl>

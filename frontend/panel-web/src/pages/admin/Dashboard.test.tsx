@@ -43,6 +43,11 @@ const PATRONES = [
   { usuario_id: 'u8', nombre: 'Diego Vera', sede: 'Campus Norte', total: 4, justificadas: 2, tipo: 'almuerzo_excedido', tipo_total: 3 },
   { usuario_id: 'u9', nombre: 'Marcela Ortiz', sede: 'Matriz', total: 3, justificadas: 0, tipo: 'verificacion_fallida', tipo_total: 3 },
 ]
+const PERSONAS = [
+  { estado: 'en_jornada', nombre: 'Ana Pérez', sede: 'Sede Uno', jornada_inicio: '08:00', ultima_hora: '2026-11-05T13:05:00.000Z' },
+  { estado: 'sin_ingreso', nombre: 'Luis Mora', sede: 'Sede Uno', jornada_inicio: '07:00', ultima_hora: null },
+]
+
 const INGRESOS = {
   hoy: '2026-11-05', ahora_hora: 13.08, esperadas: 74, esperados_ahora: 69, reales_ahora: 66,
   puntos: Array.from({ length: 25 }, (_, h) => ({
@@ -72,6 +77,7 @@ function responderRpc(reporte: (p: { p_desde: string; p_hasta: string; p_sede: s
     if (nombre === 'atencion_hoy') return hoyAtencion()
     if (nombre === 'patrones_anomalias') return hoyPatrones()
     if (nombre === 'ingresos_hoy') return hoyIngresos()
+    if (nombre === 'personas_hoy') return { data: PERSONAS, error: null }
     return reporte(p, ++n)
   }) as never)
 }
@@ -264,6 +270,34 @@ describe('Dashboard · hoy en vivo', () => {
     expect(sedes[1]).toHaveTextContent('Campus Norte20/261 sin ingreso')
     expect(within(sedes[0]).getByRole('img', { name: '38 de 48 en jornada' })).toBeInTheDocument()
     expect(within(seccion).getByText(/No muestra ubicación ni quién tiene la app abierta/)).toBeInTheDocument()
+  })
+
+  it('al pasar el puntero por un contador, dice quiénes son; el que no tiene a nadie no muestra nada', async () => {
+    pantalla()
+    const seccion = await screen.findByRole('region', { name: 'Hoy en vivo' })
+    const enJornada = within(seccion).getByText('En jornada').closest('div') as HTMLElement
+    expect(within(enJornada).getByText('Ana Pérez')).toBeInTheDocument()
+    expect(within(enJornada).getByText(/^marcó \d{2}:\d{2}$/)).toBeInTheDocument()
+    const sinIngreso = within(seccion).getByText('Sin ingreso').closest('div') as HTMLElement
+    expect(within(sinIngreso).getByText('Luis Mora')).toBeInTheDocument()
+    expect(within(sinIngreso).getByText('jornada 07:00')).toBeInTheDocument()
+    const enAlmuerzo = within(seccion).getByText('En almuerzo').closest('div') as HTMLElement
+    expect(within(enAlmuerzo).queryByRole('note')).toBeNull()
+  })
+
+  it('si no llegan los nombres, los contadores se ven igual', async () => {
+    vi.mocked(supabase.rpc).mockImplementation((async (nombre: string) => {
+      if (nombre === 'personas_hoy') return { data: null, error: new Error('x') }
+      if (nombre === 'estado_hoy') return hoyEstado()
+      if (nombre === 'atencion_hoy') return hoyAtencion()
+      if (nombre === 'patrones_anomalias') return hoyPatrones()
+      if (nombre === 'ingresos_hoy') return hoyIngresos()
+      return { data: AGREGADO, error: null }
+    }) as never)
+    pantalla()
+    const seccion = await screen.findByRole('region', { name: 'Hoy en vivo' })
+    expect(within(seccion).getByText('41')).toBeInTheDocument()
+    expect(within(seccion).queryByText('Ana Pérez')).toBeNull()
   })
 
   it('no depende del periodo ni de la sede: siempre pide hoy y todas las sedes', async () => {
