@@ -1,0 +1,24 @@
+name: Procesar ausencias
+
+# Llama al microservicio para generar las anomalías sin_ingreso, sin_salida y
+# sin_regreso_almuerzo de las jornadas terminadas y vencer los plazos de justificación.
+# El proceso es idempotente: repetirlo no duplica nada.
+on:
+  schedule:
+    - cron: "*/30 * * * *"   # cada 30 minutos (UTC)
+  workflow_dispatch:          # también se puede lanzar a mano desde la pestaña Actions
+
+jobs:
+  ausencias:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Llamar a POST /procesos/ausencias
+        env:
+          URL_MICROSERVICIO: https://asistencia-microservicio.onrender.com
+          PROCESOS_SECRETO: ${{ secrets.PROCESOS_SECRETO }}
+        run: |
+          # Render (plan gratuito) duerme: el primer intento puede tardar en despertarlo.
+          curl --fail-with-body --silent --show-error \
+            --retry 4 --retry-delay 20 --retry-all-errors --max-time 90 \
+            -X POST "$URL_MICROSERVICIO/procesos/ausencias" \
+            -H "x-proceso-secreto: $PROCESOS_SECRETO"
