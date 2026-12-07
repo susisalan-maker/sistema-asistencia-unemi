@@ -25,6 +25,7 @@ El administrador puede leerla y actualizarla (la base lo permite solo a administ
 | `tolerancia_min` | 10 min | 0 o más | Minutos de gracia en la entrada, en la salida y en el regreso del almuerzo | `fuera_horario`, `almuerzo_excedido` (`reglas_marcacion.py`) |
 | `almuerzo_max_min` | 60 min | 15 a 180 | Duración máxima del almuerzo | `almuerzo_excedido` |
 | `plazo_justificacion_h` | 48 h | 1 o más | Tiempo que tiene la persona para justificar una anomalía | Se suma al momento de crear la anomalía (`fecha_vencimiento`) |
+| `ausencias_gracia_min` | 120 min | 0 a 1440 (panel: 0 a 480) | Minutos que el proceso de ausencias espera tras el fin de la jornada antes de dar el día por terminado | `routers/procesos.py` (`_gracia_min`); respaldo: `AUSENCIAS_GRACIA_MIN` |
 | `plazo_revision_h` | 48 h | 1 o más | Tiempo objetivo del administrador para resolver un caso en revisión | Texto «responderá en un plazo de 48 h» en la app |
 | `velocidad_max_kmh` | 120 km/h | 1 o más | Velocidad máxima creíble entre dos marcaciones seguidas | `desplazamiento_inusual` |
 | `max_marcaciones_web_30d` | 3 | 1 o más | Marcaciones web de contingencia permitidas en 30 días | `uso_recurrente_web` |
@@ -107,7 +108,7 @@ Se leen una sola vez al arrancar: si las cambias, reinicia el microservicio. Est
 
 | Variable | Por omisión | Qué controla |
 |---|---|---|
-| `AUSENCIAS_GRACIA_MIN` | 120 min | Minutos que se espera después del fin de la jornada antes de dar el día por terminado |
+| `AUSENCIAS_GRACIA_MIN` | 120 min | Respaldo: solo se usa si `configuracion.ausencias_gracia_min` no tiene valor. Lo normal es editarla en el panel (Configuración) |
 | `AUSENCIAS_DIAS_ATRAS` | 3 días | Cuántos días hacia atrás revisa cada vez |
 
 Nota: en el `.env` de pruebas de este proyecto ambos están en 0 para poder probar el mismo día. **Antes de producción hay que quitarlos o ponerlos en sus valores normales.**
@@ -213,7 +214,7 @@ Estos **no se pueden cambiar sin modificar el código** y publicar una versión 
 1. **Tolerancia, almuerzo, plazos, velocidad y marcaciones web**: ya son datos, solo faltaba la pantalla (se construye con la pantalla Configuración).
 2. **Tipos de falta que la IA puede aprobar sola** y **confianza mínima**: hoy están en el código y en el `.env`. Si Talento Humano necesita ajustarlos sin pedir un despliegue, pasarlos a `configuracion`.
 3. **Mensajes máximos del chat y repreguntas**: igual que el punto anterior.
-4. **Gracia y días atrás del proceso de ausencias**: son del servidor; solo tendría sentido moverlos si se quiere ajustarlos en producción sin reiniciar.
+4. **Días atrás del proceso de ausencias**: es del servidor. La gracia ya se edita en el panel (`ausencias_gracia_min`, migración 0025).
 5. **Margen de hora futura (`TOLERANCIA_RELOJ`)** y la regla del **tiempo mínimo entre marcaciones**: para endurecer la validación contra manipulación del reloj.
 6. Columnas `configuracion.ia_proveedor` y `modelo_ia`: sin uso desde la migración 0008 (la IA activa sale de `ia_claves`). Se pueden borrar en una migración futura.
 7. **Franja del almuerzo** (por ejemplo, entre las 12:00 y las 15:00): si la institución lo exige, es una regla nueva, no un cambio de dato.

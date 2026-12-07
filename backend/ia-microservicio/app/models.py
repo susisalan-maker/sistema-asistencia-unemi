@@ -218,6 +218,8 @@ class Configuracion(BaseModel):
     # Precisión mínima de la ubicación (migración 0013): incertidumbre máxima en metros para poder marcar.
     precision_max_app_m: int = 50
     precision_max_web_m: int = 200
+    # Minutos que espera el proceso de ausencias tras el fin de la jornada (migración 0025).
+    ausencias_gracia_min: int = 120
     ia_proveedor: Literal["gemini", "anthropic", "openai"] = "gemini"
     modelo_ia: str | None = None   # (sin uso: la IA activa sale de la tabla ia_claves)
     created_at: datetime

@@ -7,7 +7,7 @@ import Parametros from './Parametros'
 vi.mock('../../lib/supabase', () => ({ supabase: { from: vi.fn() } }))
 
 const FILA = {
-  tolerancia_min: 10, almuerzo_max_min: 60, plazo_justificacion_h: 48, plazo_revision_h: 48, velocidad_max_kmh: 120, max_marcaciones_web_30d: 3, max_horas_sin_conexion: 48, precision_max_app_m: 50, precision_max_web_m: 200,
+  tolerancia_min: 10, almuerzo_max_min: 60, plazo_justificacion_h: 48, plazo_revision_h: 48, velocidad_max_kmh: 120, max_marcaciones_web_30d: 3, max_horas_sin_conexion: 48, precision_max_app_m: 50, precision_max_web_m: 200, ausencias_gracia_min: 120,
   updated_at: '2026-10-20T15:00:00Z', updated_by: 'u9',
 }
 

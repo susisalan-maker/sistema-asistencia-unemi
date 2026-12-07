@@ -1,7 +1,7 @@
 /** Parámetros globales que el administrador puede ajustar (tabla `configuracion`, una sola fila). */
 export const CLAVES = [
   'tolerancia_min', 'almuerzo_max_min', 'plazo_justificacion_h', 'plazo_revision_h', 'velocidad_max_kmh', 'max_marcaciones_web_30d',
-  'max_horas_sin_conexion', 'precision_max_app_m', 'precision_max_web_m',
+  'max_horas_sin_conexion', 'precision_max_app_m', 'precision_max_web_m', 'ausencias_gracia_min',
 ] as const
 /** Umbrales del reconocimiento facial (migración 0009): viven en la misma fila, en su propia pestaña. */
 export const CLAVES_ROSTRO = [
@@ -67,6 +67,13 @@ export const GRUPOS: Grupo[] = [
         ayuda: 'Tiempo objetivo de Talento Humano para resolver un caso. Es el plazo que ve la persona en la app después de enviar su explicación.',
       },
     ],
+  },
+  {
+    id: 'ausencias', titulo: 'Detección de ausencias', detalle: 'Cuándo el sistema da el día por terminado.',
+    parametros: [{
+      clave: 'ausencias_gracia_min', titulo: 'Espera antes de dar el día por terminado', unidad: 'min', min: 0, max: 480, defecto: 120,
+      ayuda: 'El proceso automático crea «Sin ingreso» o «Sin salida» solo cuando pasó el fin de la jornada más estos minutos. Así quien marca con retraso o envía una marcación hecha sin conexión no recibe un caso que no era real. 0 revisa apenas termina la jornada; un valor más alto da más margen, pero la falta se ve más tarde. Se aplica en la siguiente ejecución del proceso (cada 30 minutos).',
+    }],
   },
   {
     id: 'seguridad', titulo: 'Seguridad de la marcación', detalle: 'Límites para detectar movimientos y usos poco creíbles.',
