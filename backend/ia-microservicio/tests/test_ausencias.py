@@ -164,6 +164,28 @@ def test_la_gracia_es_configurable(client, fake, correr):
     assert creadas(fake) == [("sin_ingreso", "2026-10-15")]
 
 
+def test_la_gracia_del_panel_manda_sobre_la_del_servidor(correr, fake):
+    fake.config = {**fake.config, "ausencias_gracia_min": 0}     # el administrador la puso en 0 (migración 0025)
+    correr(hora="17:00")
+    assert ("sin_ingreso", "2026-10-15") in creadas(fake)
+
+
+def test_la_gracia_del_panel_puede_ser_mas_larga(correr, fake):
+    fake.config = {**fake.config, "ausencias_gracia_min": 240}   # 17:00 + 240 min = 21:00
+    correr(hora="20:59")
+    assert ("sin_ingreso", "2026-10-15") not in creadas(fake)
+    correr(hora="21:00")
+    assert ("sin_ingreso", "2026-10-15") in creadas(fake)
+
+
+def test_una_gracia_invalida_en_la_configuracion_usa_la_del_servidor(correr, fake):
+    fake.config = {**fake.config, "ausencias_gracia_min": -5}
+    correr(hora="18:59")                                          # sigue valiendo la de siempre: 17:00 + 120 min
+    assert ("sin_ingreso", "2026-10-15") not in creadas(fake)
+    correr(hora="19:00")
+    assert ("sin_ingreso", "2026-10-15") in creadas(fake)
+
+
 def test_fin_de_semana_y_dias_que_no_trabaja_no_generan_nada(correr, fake):
     correr(dia="2026-10-19", hora="20:00")      # lunes: revisa vie 16, sáb 17, dom 18 y lun 19
     assert [d for _, d in creadas(fake)] == ["2026-10-16", "2026-10-19"]

@@ -16,6 +16,16 @@ def get_ahora() -> datetime:
     return datetime.now(timezone.utc)
 
 
+def _gracia_min(fila: dict, respaldo: int) -> int:
+    """Gracia que fijó el administrador (`configuracion.ausencias_gracia_min`); si falta o no es válida, la del servidor.
+    0 es un valor válido (se revisa apenas termina la jornada), por eso no se usa `or`."""
+    try:
+        minutos = int(fila.get("ausencias_gracia_min"))
+    except (TypeError, ValueError):
+        return respaldo
+    return minutos if minutos >= 0 else respaldo
+
+
 @router.post("/ausencias")
 async def ausencias(
     x_proceso_secreto: str | None = Header(default=None),
@@ -30,6 +40,11 @@ async def ausencias(
     if not x_proceso_secreto or not hmac.compare_digest(x_proceso_secreto, cfg.procesos_secreto):
         raise HTTPException(401, "Secreto inválido")
     try:
-        return await ejecutar_ausencias(sb, ahora, cfg.ausencias_gracia_min, cfg.ausencias_dias_atras)
+        try:
+            fila = await sb.configuracion()
+        except SupabaseError:
+            fila = {}   # si no se puede leer la configuración, el proceso sigue con la gracia del servidor
+        gracia = _gracia_min(fila or {}, cfg.ausencias_gracia_min)
+        return await ejecutar_ausencias(sb, ahora, gracia, cfg.ausencias_dias_atras)
     except SupabaseError as e:
         raise HTTPException(502, f"No se pudo completar el proceso: {e.message}")

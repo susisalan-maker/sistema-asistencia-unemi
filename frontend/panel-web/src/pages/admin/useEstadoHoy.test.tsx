@@ -8,6 +8,11 @@ vi.mock('./estadoHoy', async (importar) => ({
   consultarAtencion: vi.fn(),
 }))
 
+vi.mock('./personasHoy', async (importar) => ({
+  ...(await importar<typeof import('./personasHoy')>()),
+  consultarPersonasHoy: vi.fn(),
+}))
+
 vi.mock('./ingresosHoy', async (importar) => ({
   ...(await importar<typeof import('./ingresosHoy')>()),
   consultarIngresosHoy: vi.fn(),
@@ -15,6 +20,7 @@ vi.mock('./ingresosHoy', async (importar) => ({
 
 import { supabase } from '../../lib/supabase'
 import { consultarIngresosHoy, leerIngresosHoy } from './ingresosHoy'
+import { consultarPersonasHoy } from './personasHoy'
 import { consultarAtencion, consultarEstadoHoy, leerAtencion, leerEstadoHoy } from './estadoHoy'
 import { ESPERA_AVISO_MS, REFRESCO_MS, useEstadoHoy } from './useEstadoHoy'
 
@@ -28,6 +34,7 @@ beforeEach(() => {
   vi.mocked(consultarEstadoHoy).mockReset().mockResolvedValue(estado(5))
   vi.mocked(consultarAtencion).mockReset().mockResolvedValue(leerAtencion({}))
   vi.mocked(consultarIngresosHoy).mockReset().mockResolvedValue(leerIngresosHoy({ esperadas: 5 }))
+  vi.mocked(consultarPersonasHoy).mockReset().mockResolvedValue([])
   vi.mocked(supabase.removeChannel).mockReset()
   vi.mocked(supabase.channel).mockReset().mockImplementation((() => {
     const canal: Record<string, unknown> = canalFalso

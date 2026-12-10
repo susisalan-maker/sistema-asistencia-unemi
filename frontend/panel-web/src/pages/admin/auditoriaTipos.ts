@@ -62,7 +62,7 @@ const CAMPOS: Record<string, string> = {
   giro_max_marcacion: 'Giro máximo (marcación)', brillo_min: 'Brillo mínimo', brillo_max: 'Brillo máximo', nitidez_min: 'Nitidez mínima',
   rostro_min_px: 'Tamaño mínimo del rostro (px)', foto_min_px: 'Tamaño mínimo de la foto (px)',
   max_horas_sin_conexion: 'Horas máximas sin conexión', precision_max_app_m: 'Precisión máxima en la app (m)',
-  precision_max_web_m: 'Precisión máxima en la web (m)',
+  precision_max_web_m: 'Precisión máxima en la web (m)', ausencias_gracia_min: 'Espera para dar el día por terminado (min)',
   // Claves de IA
   clave: 'Clave de API', modelo: 'Modelo', proveedor: 'Proveedor',
 }

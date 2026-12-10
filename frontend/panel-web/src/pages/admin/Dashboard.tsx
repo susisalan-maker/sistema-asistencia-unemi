@@ -63,7 +63,7 @@ export default function Dashboard() {
               <span className="text-xs font-semibold text-texto-suave">Se ve de todas las sedes</span>
             </div>
             <div className="grid grid-cols-1 items-stretch gap-4 @5xl:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-              <HoyEnVivo estado={hoy.estado} error={hoy.errorEstado} ingresos={hoy.ingresos} onReintentar={() => void hoy.recargar()} />
+              <HoyEnVivo estado={hoy.estado} error={hoy.errorEstado} ingresos={hoy.ingresos} personas={hoy.personas} onReintentar={() => void hoy.recargar()} />
               <div className="flex min-w-0 flex-col gap-4 [&>section:first-child]:flex-1">
                 <RequiereAtencion atencion={hoy.atencion} error={hoy.errorAtencion} onReintentar={() => void hoy.recargar()} />
                 <PorSede estado={hoy.estado} />

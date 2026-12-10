@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { consultarAtencion, consultarEstadoHoy, type Atencion, type EstadoHoy } from './estadoHoy'
 import { consultarIngresosHoy, type IngresosHoy } from './ingresosHoy'
+import { consultarPersonasHoy, type PersonaHoy } from './personasHoy'
 
 /** Cada cuánto se vuelve a pedir todo aunque no llegue ningún aviso: quien llega tarde no genera ninguna marcación que avise. */
 export const REFRESCO_MS = 60_000
@@ -23,18 +24,21 @@ export function useEstadoHoy() {
   const [errorAtencion, setErrorAtencion] = useState(false)
   const [ingresos, setIngresos] = useState<IngresosHoy | null>(null)
   const [errorIngresos, setErrorIngresos] = useState(false)
+  const [personas, setPersonas] = useState<PersonaHoy[]>([])
   const [actualizadoEn, setActualizadoEn] = useState<number | null>(null)
   const [enVivo, setEnVivo] = useState(false)
   const turno = useRef(0)
 
   const cargar = useCallback(async () => {
     const mio = ++turno.current
-    const [e, a, i] = await Promise.allSettled([consultarEstadoHoy(), consultarAtencion(), consultarIngresosHoy()])
+    const [e, a, i, p] = await Promise.allSettled([consultarEstadoHoy(), consultarAtencion(), consultarIngresosHoy(), consultarPersonasHoy()])
     if (mio !== turno.current) return   // llegó una respuesta más nueva: esta ya no sirve
     if (e.status === 'fulfilled') { setEstado(e.value); setErrorEstado(false); setActualizadoEn(Date.now()) } else setErrorEstado(true)
     if (a.status === 'fulfilled') { setAtencion(a.value); setErrorAtencion(false) } else setErrorAtencion(true)
     // La gráfica de ingresos es un complemento: si falla, el resto de «Hoy en vivo» sigue funcionando.
     if (i.status === 'fulfilled') { setIngresos(i.value); setErrorIngresos(false) } else setErrorIngresos(true)
+    // Los nombres de cada contador también son un complemento: si fallan, se queda lo último que llegó y los contadores siguen igual.
+    if (p.status === 'fulfilled') setPersonas(p.value)
   }, [])
 
   useEffect(() => {
@@ -65,5 +69,5 @@ export function useEstadoHoy() {
     }
   }, [cargar])
 
-  return { estado, atencion, ingresos, errorEstado, errorAtencion, errorIngresos, actualizadoEn, enVivo, recargar: cargar }
+  return { estado, atencion, ingresos, personas, errorEstado, errorAtencion, errorIngresos, actualizadoEn, enVivo, recargar: cargar }
 }
