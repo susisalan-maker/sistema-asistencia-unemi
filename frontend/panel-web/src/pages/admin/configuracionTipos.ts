@@ -84,12 +84,12 @@ export const GRUPOS: Grupo[] = [
         ayuda: 'Si la persona marca sin internet, la app la guarda y la envía cuando vuelve la señal. Pasado este plazo desde que marcó, el servidor ya no la acepta y la persona debe explicarlo desde Avisos. Un plazo más largo ayuda a quien trabaja en zonas sin cobertura; uno más corto da menos margen para marcar a destiempo.',
       },
       {
-        clave: 'precision_max_app_m', titulo: 'Precisión mínima de la ubicación en la app', unidad: 'm', min: 5, max: 500, defecto: 50,
-        ayuda: 'El celular informa cuánto se puede equivocar su GPS («±12 m»). Si informa más que este número, no se deja marcar y se le pide acercarse a una ventana o a un lugar abierto. Más bajo es más exigente; no lo pongas por encima del radio de tus bloques. 50 m es un valor provisional: mide en tus sedes y ajústalo según cómo se comporta el GPS en cada una. No aplica a marcaciones sin conexión.',
+        clave: 'precision_max_app_m', titulo: 'Margen de error máximo de la ubicación en la app', unidad: 'm', min: 5, max: 500, defecto: 50,
+        ayuda: 'Máximo error de GPS que se acepta para marcar. El celular informa cuánto se puede equivocar («±12 m»); si informa más que este número, no se deja marcar y se le pide acercarse a una ventana o a un lugar abierto. Más bajo es más exigente; no lo pongas por encima del radio de tus bloques. 50 m es un valor provisional: mide en tus sedes y ajústalo según cómo se comporta el GPS en cada una. No aplica a marcaciones sin conexión.',
       },
       {
-        clave: 'precision_max_web_m', titulo: 'Precisión mínima de la ubicación en la web', unidad: 'm', min: 10, max: 2000, defecto: 200,
-        ayuda: 'Lo mismo, pero para marcar desde el navegador. Un computador sin GPS ubica por la red (wifi/IP) y suele errar por decenas o cientos de metros, por eso este límite es más holgado que el de la app. 200 m es un valor provisional: ajústalo según cómo se comporte el GPS de los computadores en tus sedes.',
+        clave: 'precision_max_web_m', titulo: 'Margen de error máximo de la ubicación en la web', unidad: 'm', min: 10, max: 2000, defecto: 200,
+        ayuda: 'Lo mismo, pero para marcar desde el navegador: máximo error de ubicación que se acepta. Un computador sin GPS ubica por la red (wifi/IP) y suele errar por decenas o cientos de metros, por eso este límite es más holgado que el de la app. 200 m es un valor provisional: ajústalo según cómo se comporte el GPS de los computadores en tus sedes.',
       },
     ],
   },
